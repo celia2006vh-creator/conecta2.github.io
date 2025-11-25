@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conecta2 - Simulación de App</title>
+
+    <!-- 1. Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- 2. Carga de Fuente (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- 3. Configuración de Tailwind para usar tu paleta de colores -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        // Replicando tu paleta de :root
+                        'primary': '#67b32e', // --mut1
+                        'secondary': '#90c366', // --mut2
+                        'dark-bg': '#1d1d1b', // --bg
+                        'dark-card': '#2a2a28', // un poco más claro que --bg
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 4. Estilos CSS base y para el enrutador de páginas -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Sistema de "páginas": oculta todas por defecto */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        /* Muestra solo la página activa */
+        .page-active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Estilo para el botón de navegación activo */
+        .nav-link.active {
+            color: #67b32e; /* 'primary' color */
+        }
+        /* Estilos del mapa SVG (para mantener el hover) */
+        #map .marker {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        #map .marker:hover {
+            opacity: 0.8;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="bg-dark-bg text-white h-full">
+
+    <!-- 
+      CONTENEDOR PRINCIPAL DE LA APP (Visible por defecto)
+    -->
+    <div id="app-container" class="h-full flex flex-col">
+        
+        <!-- Encabezado de la App -->
+        <header class="flex items-center gap-4 p-4 bg-dark-card/80 backdrop-blur-sm shadow-lg sticky top-0 z-10">
+            <img src="https://placehold.co/48x48/67b32e/1d1d1b?text=C2" alt="Conecta2 Logo" class="w-12 h-12 rounded-lg">
+            <div>
+                <h1 class="text-xl font-bold">Conecta2</h1>
+                <div class="text-xs text-neutral-400">Tu red de conciertos.</div>
+            </div>
+        </header>
+
+        <!-- Área de Contenido Principal (donde se cargan las páginas) -->
+        <main id="content-area" class="flex-1 overflow-y-auto p-4 pb-24"> <!-- Padding-bottom para dejar espacio a la nav -->
+
+            <!-- 
+              PÁGINA 1: INICIO (Mapa y Eventos) - ACTIVA POR DEFECTO
+            -->
+            <div id="page-home" class="page page-active space-y-6">
+                
+                <!-- Mapa SVG Interactivo -->
+                <div class="bg-dark-card shadow-xl rounded-lg p-4">
+                    <h2 class="text-2xl font-semibold mb-4">Eventos Cercanos</h2>
+                    <div id="map" role="img" aria-label="Mapa de España con eventos" class="rounded-lg overflow-hidden bg-gradient-to-b from-[#071217] to-[#0a2226]">
+                        <!-- Tu SVG original, pero con 'data-page' para la navegación -->
+                        <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">
+                            <defs><linearGradient id="bggrad" x1="0" x2="1"><stop offset="0" stop-color="#062427" /><stop offset="1" stop-color="#07353f" /></linearGradient></defs>
+                            <rect width="1000" height="600" fill="url(#bggrad)"></rect>
+                            <path d="M120 120 C 140 40, 260 40, 300 100 C 360 200, 420 200, 520 180 C 600 170, 740 200, 840 220 C 900 230, 940 320, 860 380 C 760 460, 620 480, 520 430 C 460 400, 340 420, 260 380 C 190 350, 130 260, 120 120 Z" fill="#0b2724" opacity="0.95"></path>
+                            <g id="markers">
+                                <!-- Evento 1: Madrid -->
+                                <g class="marker" transform="translate(480,210)" 
+                                   data-page="page-event-details"
+                                   data-event-title="Indie Fest Weekend"
+                                   data-event-city="Madrid"
+                                   data-event-artists="Vetusta Morla, Aitana"
+                                   data-event-venue="Estadio Central"
+                                   data-event-date="Sábado 24">
+                                    <circle r="14" fill="#67b32e"></circle>
+                                    <text x="22" y="6" fill="#fff" font-size="12" font-weight="700">Madrid</text>
+                                </g>
+                                <!-- Evento 2: Barcelona -->
+                                <g class="marker" transform="translate(660,180)"
+                                   data-page="page-event-details"
+                                   data-event-title="Urban Nights"
+                                   data-event-city="Barcelona"
+                                   data-event-artists="Quevedo, Saiko"
+                                   data-event-venue="Palau Sant Jordi"
+                                   data-event-date="Viernes 23">
+                                    <circle r="14" fill="#90c366"></circle>
+                                    <text x="22" y="6" fill="#fff" font-size="12">Barcelona</text>
+                                </g>
+                                <!-- Evento 3: Sevilla -->
+                                <g class="marker" transform="translate(300,380)"
+                                   data-page="page-event-details"
+                                   data-event-title="Flamenco Fusion Live"
+                                   data-event-city="Sevilla"
+                                   data-event-artists="Al Safir, Dellafuente"
+                                   data-event-venue="Plaza de España"
+                                   data-event-date="Domingo 25">
+                                    <circle r="14" fill="#67b32e"></circle>
+                                    <text x="22" y="6" fill="#fff" font-size="12">Sevilla</text>
+                                </g>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Lista de Próximos Eventos -->
+                <div class="bg-dark-card shadow-xl rounded-lg p-4">
+                    <h2 class="text-2xl font-semibold mb-4">Tus Próximos Eventos</h2>
+                    <div class="space-y-3">
+                        <!-- Evento de la lista 1 -->
+                        <div class="event-link flex items-center gap-3 p-3 bg-neutral-700/50 rounded-lg cursor-pointer hover:bg-neutral-700 transition-colors"
+                             data-page="page-event-details"
+                             data-event-title="Concierto Anuel"
+                             data-event-city="Madrid"
+                             data-event-artists="Anuel"
+                             data-event-venue="Estadio Central"
+                             data-event-date="Sábado 24">
+                            <div class="w-3 h-3 bg-primary rounded-full flex-shrink-0"></div>
+                            <div>
+                                <div class="font-semibold">Concierto Anuel</div>
+                                <div class="text-sm text-neutral-400">Madrid — Sábado 24 — Estadio Central</div>
+                            </div>
+                        </div>
+                        <!-- Evento de la lista 2 -->
+                        <div class="event-link flex items-center gap-3 p-3 bg-neutral-700/50 rounded-lg cursor-pointer hover:bg-neutral-700 transition-colors"
+                             data-page="page-event-details"
+                             data-event-title="Concierto David Bisbal"
+                             data-event-city="Barcelona"
+                             data-event-artists="David Bisbal"
+                             data-event-venue="Palau Sant Jordi"
+                             data-event-date="Viernes 23">
+                            <div class="w-3 h-3 bg-primary rounded-full flex-shrink-0"></div>
+                            <div>
+                                <div class="font-semibold">Concierto David Bisbal</div>
+                                <div class="text-sm text-neutral-400">Barcelona — Viernes 23 — Palau Sant Jordi</div>
+                            </div>
+                        </div>
+                        <!-- Evento de la lista 3 -->
+                        <div class="event-link flex items-center gap-3 p-3 bg-neutral-700/50 rounded-lg cursor-pointer hover:bg-neutral-700 transition-colors"
+                             data-page="page-event-details"
+                             data-event-title="Festival Negrita"
+                             data-event-city="Málaga"
+                             data-event-artists="Lineup variado (Saiko, RVFV, etc.)"
+                             data-event-venue="Playa de la Malagueta"
+                             data-event-date="Sábado 24">
+                            <div class="w-3 h-3 bg-secondary rounded-full flex-shrink-0"></div>
+                            <div>
+                                <div class="font-semibold">Festival Negrita</div>
+                                <div class="text-sm text-neutral-400">Málaga — Sábado 24 — Lineup destacado</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 
+              PÁGINA 2: DETALLES DEL EVENTO (Se carga dinámicamente)
+            -->
+            <div id="page-event-details" class="page space-y-5">
+                <!-- Botón de Volver -->
+                <button class="nav-link text-primary font-semibold flex items-center gap-1" data-page="page-home">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                    Volver al mapa
+                </button>
+
+                <div class="bg-dark-card shadow-xl rounded-lg p-6">
+                    <!-- Contenido dinámico -->
+                    <h2 id="event-title" class="text-3xl font-bold text-primary mb-2"></h2>
+                    <p id="event-date" class="text-lg font-semibold text-secondary mb-1"></p>
+                    <p id="event-location" class="text-lg text-neutral-300 mb-4"></p>
+                    
+                    <div class="border-t border-neutral-700 pt-4">
+                        <h3 class="font-semibold text-xl mb-3">Artistas</h3>
+                        <p id="event-artists" class="text-neutral-300"></p>
+                    </div>
+                </div>
+
+                <button class="nav-link w-full bg-primary text-white font-bold py-3 rounded-lg shadow-lg hover:bg-green-600 transition-colors duration-200" data-page="page-community">
+                    Buscar Compañeros para este evento
+                </button>
+            </div>
+
+            <!-- 
+              PÁGINA 3: COMUNIDAD (Match Finder y Playlists)
+            -->
+            <div id="page-community" class="page space-y-6">
+                <!-- Buscar Compañeros -->
+                <div class="bg-dark-card shadow-xl rounded-lg p-6">
+                    <h2 class="text-2xl font-semibold mb-4">Buscar Compañeros</h2>
+                    <p class="text-neutral-400 text-sm mb-4">Encuentra gente que quiere ir a los mismos conciertos que tú.</p>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label for="style-select" class="block text-sm font-medium text-neutral-300 mb-1">Estilo favorito</label>
+                            <select id="style-select" class="w-full px-4 py-3 bg-neutral-700 border border-neutral-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                                <option>Reggaetón</option>
+                                <option>Pop</option>
+                                <option>Indie</option>
+                                <option>Trap</option>
+                                <option>Electrónica</option>
+                            </select>
+                        </div>
+                        <button id="match-button" class="w-full bg-primary text-white font-bold py-3 rounded-lg shadow-lg hover:bg-green-600 transition-colors duration-200">
+                            BUSCAR MATCH
+                        </button>
+                    </div>
+
+                    <div id="matchResult" class="text-neutral-300 mt-4 text-sm space-y-2">
+                        <!-- Los resultados del match aparecerán aquí -->
+                    </div>
+                </div>
+
+                <!-- Playlists -->
+                <div class="bg-dark-card shadow-xl rounded-lg p-6">
+                    <h2 class="text-2xl font-semibold mb-4">Playlists del Momento</h2>
+                    <p class="text-neutral-400 text-sm mb-4">Explora las playlists de tus artistas favoritos.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <!-- Estos botones ahora navegan a la página de música -->
+                        <button class="nav-link bg-secondary text-dark-bg font-semibold py-2 px-4 rounded-full hover:bg-green-300 transition-colors" data-page="page-music">
+                            Eladio Carrión
+                        </button>
+                        <button class="nav-link bg-secondary text-dark-bg font-semibold py-2 px-4 rounded-full hover:bg-green-300 transition-colors" data-page="page-music">
+                            Saiko
+                        </button>
+                        <button class="nav-link bg-secondary text-dark-bg font-semibold py-2 px-4 rounded-full hover:bg-green-300 transition-colors" data-page="page-music">
+                            Yung Beef
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 
+              PÁGINA 4: MÚSICA / PLAYLIST (¡NUEVA!)
+            -->
+            <div id="page-music" class="page space-y-6">
+                <h2 class="text-2xl font-semibold">Playlist: Noche de Trap</h2>
+                
+                <!-- "Now Playing" Card -->
+                <div class="bg-dark-card shadow-xl rounded-lg p-6 text-center sticky top-0 backdrop-blur-md">
+                    <img src="https://placehold.co/200x200/90c366/1d1d1b?text=Album+Art" alt="Album Art" class="w-40 h-40 md:w-48 md:h-48 rounded-lg mx-auto mb-4 shadow-lg">
+                    <h3 class="text-2xl font-bold">Si Sabe</h3>
+                    <p class="text-neutral-300 text-lg mb-5">Eladio Carrión</p>
+                    
+                    <!-- Controles Falsos (Simulación) -->
+                    <div class="flex justify-center items-center gap-6 text-neutral-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 hover:text-white" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.707-10.293a1 1 0 00-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L9.414 11H13a1 1 0 100-2H9.414l1.293-1.293z" clip-rule="evenodd" />
+                        </svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-14 w-14 text-primary hover:text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                        </svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 hover:text-white" viewBox="0 0 20 20" fill="currentColor">
+                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.707-10.293a1 1 0 00-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L9.414 11H13a1 1 0 100-2H9.414l1.293-1.293z" clip-rule="evenodd" transform="scale(-1 1) translate(-20 0)" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Lista de Canciones -->
+                <div class="bg-dark-card shadow-xl rounded-lg p-4">
+                    <h3 class="text-xl font-semibold mb-3">Siguientes en la cola:</h3>
+                    <ul class="space-y-1">
+                        <li class="flex items-center gap-4 p-3 rounded-lg hover:bg-neutral-700 cursor-pointer">
+                            <span class="text-neutral-400 font-medium">1</span>
+                            <img src="https://placehold.co/40x40/90c366/1d1d1b?text=EC" class="w-10 h-10 rounded" alt="cover">
+                            <div>
+                                <div class="font-semibold text-white">Si Sabe</div>
+                                <div class="text-sm text-neutral-300">Eladio Carrión</div>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-4 p-3 rounded-lg hover:bg-neutral-700 cursor-pointer">
+                            <span class="text-neutral-400 font-medium">2</span>
+                            <img src="https://placehold.co/40x40/90c366/1d1d1b?text=S" class="w-10 h-10 rounded" alt="cover">
+                            <div>
+                                <div class="font-semibold text-white">Hola</div>
+                                <div class="text-sm text-neutral-300">Saiko</div>
+                            </div>
+                        </li>
+                         <li class="flex items-center gap-4 p-3 rounded-lg hover:bg-neutral-700 cursor-pointer">
+                            <span class="text-neutral-400 font-medium">3</span>
+                            <img src="https://placehold.co/40x40/90c366/1d1d1b?text=YB" class="w-10 h-10 rounded" alt="cover">
+                            <div>
+                                <div class="font-semibold text-white">Gaga</div>
+                                <div class="text-sm text-neutral-300">Yung Beef</div>
+                            </div>
+                        </li>
+                         <li class="flex items-center gap-4 p-3 rounded-lg hover:bg-neutral-700 cursor-pointer">
+                            <span class="text-neutral-400 font-medium">4</span>
+                            <img src="https://placehold.co/40x40/90c366/1d1d1b?text=AS" class="w-10 h-10 rounded" alt="cover">
+                            <div>
+                                <div class="font-semibold text-white">Northface</div>
+                                <div class="text-sm text-neutral-300">Al Safir</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 
+              PÁGINA 5: PERFIL
+            -->
+            <div id="page-profile" class="page space-y-6">
+                <div class="bg-dark-card shadow-xl rounded-lg p-6 flex items-center gap-4">
+                    <img src="https://placehold.co/80x80/ffffff/1d1d1b?text=USER" alt="Avatar" class="w-20 h-20 rounded-full border-2 border-primary">
+                    <div>
+                        <h2 class="text-2xl font-bold">Usuario de Conecta2</h2>
+                        <p class="text-neutral-400">Viendo la app como invitado</p>
+                    </div>
+                </div>
+
+                <div class="bg-dark-card shadow-xl rounded-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Mis Entradas</h3>
+                    <div class="text-center text-neutral-400 p-4 border border-dashed border-neutral-600 rounded-lg">
+                        <p>No tienes entradas para próximos eventos.</p>
+                        <button class="nav-link text-primary font-semibold mt-2" data-page="page-home">Explorar eventos</button>
+                    </div>
+                </div>
+
+                <div class="bg-dark-card shadow-xl rounded-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Configuración</h3>
+                    <div class="space-y-2">
+                        <a href="#" class="block text-neutral-200 hover:text-primary">Notificaciones</a>
+                        <a href="#" class="block text-neutral-200 hover:text-primary">Privacidad</a>
+                        <a href="#" class="block text-neutral-200 hover:text-primary">Ayuda y Soporte</a>
+                    </div>
+                </div>
+                <!-- Botón de Logout eliminado -->
+            </div>
+
+        </main>
+
+        <!-- Navegación Inferior Fija (4 items) -->
+        <nav id="bottom-nav" class="bg-dark-card shadow-lg p-2 fixed bottom-0 left-0 right-0 z-10 border-t border-neutral-700">
+            <div class="flex justify-around max-w-lg mx-auto">
+                <!-- Botón Home (Activo por defecto) -->
+                <button class="nav-link active flex flex-col items-center text-neutral-400 p-2" data-page="page-home">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" /></svg>
+                    <span class="text-xs font-medium">Inicio</span>
+                </button>
+                <!-- Botón Comunidad -->
+                <button class="nav-link flex flex-col items-center text-neutral-400 p-2" data-page="page-community">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" /></svg>
+                    <span class="text-xs font-medium">Comunidad</span>
+                </button>
+                <!-- Botón Música (¡NUEVO!) -->
+                <button class="nav-link flex flex-col items-center text-neutral-400 p-2" data-page="page-music">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3V8.82l8-1.6v5.894A4.37 4.37 0 0015 13c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3V3z" /></svg>
+                    <span class="text-xs font-medium">Música</span>
+                </button>
+                <!-- Botón Perfil -->
+                <button class="nav-link flex flex-col items-center text-neutral-400 p-2" data-page="page-profile">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zM12 12a2 2 0 100 4h-4a2 2 0 100-4h4z" clip-rule="evenodd" /></svg>
+                    <span class="text-xs font-medium">Perfil</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+
+    <!-- 
+      SCRIPT DE NAVEGACIÓN (Simplificado)
+    -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Elementos de la App ---
+            const contentArea = document.getElementById('content-area');
+            const bottomNav = document.getElementById('bottom-nav');
+
+            // --- Botones de acción ---
+            const matchButton = document.getElementById('match-button');
+            
+            // --- Enlaces de Navegación ---
+            // 'nav-link' en la nav, botones "volver", botones de playlist
+            const navLinks = document.querySelectorAll('.nav-link'); 
+            // 'event-link' en la lista y 'marker' en el SVG
+            const eventLinks = document.querySelectorAll('.event-link, .marker');
+
+            // --- Función principal para cambiar de página ---
+            function showPage(pageId) {
+                // 1. Ocultar todas las páginas dentro de 'content-area'
+                contentArea.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('page-active');
+                });
+
+                // 2. Mostrar la página solicitada
+                const activePage = document.getElementById(pageId);
+                if (activePage) {
+                    activePage.classList.add('page-active');
+                    // 3. Scroll al inicio de la página nueva
+                    contentArea.scrollTop = 0;
+                }
+
+                // 4. Actualizar estado activo en la navegación inferior
+                bottomNav.querySelectorAll('.nav-link').forEach(link => {
+                    if (link.dataset.page === pageId) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+            }
+
+            // --- Función para mostrar detalles de un evento ---
+            function showEventDetails(eventData) {
+                // 1. Poblar el contenido de la página de detalles
+                document.getElementById('event-title').textContent = eventData.eventTitle || 'Evento sin título';
+                document.getElementById('event-date').textContent = eventData.eventDate || 'Fecha por confirmar';
+                document.getElementById('event-location').textContent = `${eventData.eventCity || 'Ciudad'} — ${eventData.eventVenue || 'Recinto'}`;
+                document.getElementById('event-artists').textContent = eventData.eventArtists || 'Artistas por confirmar';
+
+                // 2. Navegar a la página de detalles
+                showPage('page-event-details');
+            }
+
+            // --- Lógica del Match Finder (de tu script original) ---
+            function generateMatch() {
+                const style = document.getElementById('style-select').value;
+                const res = document.getElementById('matchResult');
+                const suggestions = {
+                    'Reggaetón': ['Lucas – 21 (Madrid)', 'Marta – 23 (Barcelona)'],
+                    'Pop': ['Lucía – 20 (Valencia)', 'Sergio – 21 (A Coruña)'],
+                    'Indie': ['Ana – 19 (Madrid)', 'Pablo – 22 (Barcelona)'],
+                    'Trap': ['Diego – 24 (Sevilla)', 'Irene – 22 (Madrid)'],
+                    'Electrónica': ['Carlos – 25 (Valencia)', 'Irene – 22 (Madrid)']
+                };
+                
+                const matches = suggestions[style] || ['Nadie cerca aún'];
+                res.innerHTML = '<p class="font-semibold mb-1">Sugerencias:</p>' + matches.map(match => 
+                    `<div class="p-2 bg-neutral-700/50 rounded">${match}</div>`
+                ).join('');
+            }
+
+            // --- Asignación de Eventos ---
+
+            // 1. Navegación principal (botones de nav y "volver")
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const pageId = link.dataset.page;
+                    if (pageId) {
+                        showPage(pageId);
+                    }
+                });
+            });
+
+            // 2. Navegación a Detalles de Evento (mapa y lista)
+            eventLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    // 'dataset' recoge todos los atributos 'data-*'
+                    showEventDetails(link.dataset); 
+                });
+            });
+
+            // 3. Botón de Buscar Match
+            matchButton.addEventListener('click', generateMatch);
+
+            // Estado inicial: 'page-home' tiene 'page-active' en el HTML.
+        });
+    </script>
+</body>
+</html>
